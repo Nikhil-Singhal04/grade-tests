@@ -4,7 +4,7 @@ pipeline {
 
     environment {
         RUNNER_IMAGE = 'grade-runner:v1'
-        REPORT_DIR = "${WORKSPACE}\\reports"
+        REPORT_DIR = "${WORKSPACE}/reports"
     }
 
     stages {
@@ -17,22 +17,22 @@ pipeline {
 
         stage('Build Image') {
             steps {
-                bat 'docker build -t %RUNNER_IMAGE% .'
+                sh 'docker build -t $RUNNER_IMAGE .'
             }
         }
 
         stage('Run Tests') {
             steps {
 
-                bat '''
-                if not exist "%REPORT_DIR%" mkdir "%REPORT_DIR%"
+                sh '''
+                mkdir -p $REPORT_DIR
 
-                docker run --rm ^
-                -v "%WORKSPACE%:/app" ^
-                -v "%REPORT_DIR%:/app/target/surefire-reports" ^
-                -v maven-cache:/root/.m2 ^
-                -w /app ^
-                %RUNNER_IMAGE% mvn test
+                docker run --rm \
+                -v $WORKSPACE:/app \
+                -v $REPORT_DIR:/app/target/surefire-reports \
+                -v maven-cache:/root/.m2 \
+                -w /app \
+                $RUNNER_IMAGE mvn test
                 '''
             }
         }
